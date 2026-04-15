@@ -10,11 +10,18 @@ interface LoginForm {
   password: string;
 }
 
-interface LoginPageProps {
-  onSwitchToRegister: () => void;
+interface LoggedInUser {
+  username?: string;
+  email?: string;
+  fullname?: string;
 }
 
-function LoginPage({ onSwitchToRegister }: LoginPageProps) {
+interface LoginPageProps {
+  onSwitchToRegister: () => void;
+  onLoginSuccess: (user: LoggedInUser) => void;
+}
+
+function LoginPage({ onSwitchToRegister, onLoginSuccess }: LoginPageProps) {
   const [form, setForm] = useState<LoginForm>({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -40,10 +47,13 @@ function LoginPage({ onSwitchToRegister }: LoginPageProps) {
       setIsError(false);
       triggerConfetti();
 
-      if (res.data.token) {
+      const { accessToken, user } = res.data.data || {};
+      if (accessToken) {
         const storage = rememberMe ? localStorage : sessionStorage;
-        storage.setItem('token', res.data.token);
+        storage.setItem('token', accessToken);
       }
+
+      setTimeout(() => onLoginSuccess(user || { email: form.email }), 600);
     } catch (err: any) {
       const errorMsg =
         err.response?.data?.message || err.message || 'Something went wrong';

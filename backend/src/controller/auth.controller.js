@@ -6,22 +6,18 @@ import sendEmail from "../utills/sendMail.js";
 import {verificationMailTemplate, forgotPasswordMailTemplate} from "../utills/mailTemplates.js";
 
 
-const generateAccessAndRefreshToken = asyncHandler(async (userId) => {
-    try
-    {
-     const user =  await User.findById(userId)
-    
-     const accessToken = user.generateAccessToken(); 
-     const refreshToken = user.generateRefreshToken();
-     user.refreshToken = refreshToken;
-     await user.save({validateBeforeSave: false});
-     return { accessToken, refreshToken };
+const generateAccessAndRefreshToken = async (userId) => {
+    try {
+        const user = await User.findById(userId);
+        const accessToken = user.generateAccessToken();
+        const refreshToken = user.generateRefreshToken();
+        user.refreshToken = refreshToken;
+        await user.save({ validateBeforeSave: false });
+        return { accessToken, refreshToken };
+    } catch (error) {
+        throw new ApiError(500, "Something went wrong while generating tokens");
     }
-    catch(error)
-    {
-        throw new ApiError(500, "Internal Server Error");
-    }
-})
+};
 
 const registerUser = asyncHandler(async (req, res, next) => {
     const {username, email, password, role} = req.body;
@@ -67,4 +63,72 @@ const registerUser = asyncHandler(async (req, res, next) => {
    
 });
 
+const login = asyncHandler(async (req, res, next) => {
+    const { email, password } = req.body;
+
+    const user = await User.findOne({ email });
+    if (!user) {
+        return next(new ApiError(401, "Invalid email or password"));
+    }
+
+    const isPasswordCorrect = await user.isPasswordCorrect(password);
+    if (!isPasswordCorrect) {
+        return next(new ApiError(401, "Invalid email or password"));
+    }
+
+    const { accessToken, refreshToken } = await generateAccessAndRefreshToken(user._id);
+
+    const loggedInUser = await User.findById(user._id).select(
+        "-password -refreshToken -emailVerificationToken -emailVerificationExpiry -forgotPasswordToken -forgotPasswordExpiry"
+    );
+
+    const cookieOptions = {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+    };
+
+    return res
+        .status(200)
+        .cookie("accessToken", accessToken, cookieOptions)
+        .cookie("refreshToken", refreshToken, cookieOptions)
+        .json({
+            success: true,
+            statusCode: 200,
+            message: "Login successful",
+            data: { user: loggedInUser, accessToken, refreshToken },
+        });
+});
+
+const logout = asyncHandler(async (req, res, next) => {
+    await User .findByIdAndUpdate(
+    req.user._id,{
+      $set: {
+        refreshToken: null,
+      },
+ 
+    },
+    {
+        new: true,
+    }
+      
+)
+const option = {
+  httpOnly: true,
+  secure: true
+}
+
+return res
+  .status(200)
+  .clearCookie("accessToken", option)
+  .clearCookie("refreshToken", option)
+  .json({
+    success: true,
+    statusCode: 200,
+    message: "Logout successful",
+  });
+ 
+});
+
 export default registerUser;
+export { login, logout };

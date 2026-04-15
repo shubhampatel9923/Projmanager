@@ -918,3 +918,43 @@
     padding: 28px 20px;
   }
 }
+
+/* Success page */
+.auth-brand-icon.success-icon {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  box-shadow: 0 10px 24px -10px rgba(16, 185, 129, 0.6);
+}
+
+.success-details {
+  margin: 8px 0 20px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.success-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.success-label {
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+}
+
+.success-value {
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 500;
+  word-break: break-all;
+  text-align: right;
+}

@@ -1,7 +1,7 @@
 import { body } from 'express-validator';
 
 const userRajisterValidator = () => {
-  return (
+  return [
     body('email')
       .trim()
       .notEmpty()
@@ -19,8 +19,22 @@ const userRajisterValidator = () => {
       .notEmpty()
       .withMessage('Password is required')
       .isLength({ min: 6 })
-      .withMessage('Password must be at least 6 characters long')
-  );
+      .withMessage('Password must be at least 6 characters long'),
+  ];
 };
 
-export { userRajisterValidator };
+const userLoginValidator = () => {
+  return [
+    body('email')
+      .trim()
+      .notEmpty()
+      .withMessage('Email is required')
+      .isEmail()
+      .withMessage('Valid email is required'),
+    body('password')
+      .notEmpty()
+      .withMessage('Password is required'),
+  ];
+};
+
+export { userRajisterValidator, userLoginValidator };

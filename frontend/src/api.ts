@@ -5,6 +5,7 @@ import axios from "axios";
 // So we don't need to hardcode the backend URL here
 const api = axios.create({
   baseURL: "/api/v1",
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
